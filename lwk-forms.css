@@ -1,0 +1,16 @@
+/* Contact form, static replacement for the old Contact Form 7 form. */
+.lwk-form{max-width:640px}
+.lwk-form .lwk-field{margin:0 0 16px}
+.lwk-form label{display:block;font-weight:bold;margin-bottom:4px}
+.lwk-form .lwk-req{color:#dc3232}
+.lwk-form input[type="text"],.lwk-form input[type="email"],.lwk-form textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;background:#fff;font-family:inherit;font-size:1em}
+.lwk-form input[aria-invalid="true"],.lwk-form textarea[aria-invalid="true"]{border-color:#dc3232}
+.lwk-trap{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.lwk-turnstile{max-width:100%;min-height:65px;margin:8px 0 16px}
+.lwk-form button.lwk-submit{cursor:pointer;font:inherit;border:0;border-radius:4px;color:#fff;background-color:#1e73be;padding:8px 24px;min-width:120px}
+.lwk-form button.lwk-submit:hover{background-image:linear-gradient(to right,rgba(0,0,0,.1) 0,rgba(0,0,0,.1) 100%)}
+.lwk-form button.lwk-submit[disabled]{opacity:.7;cursor:progress}
+.lwk-response{margin:20px 0 0;padding:10px 16px;border:2px solid #999;font-size:1em;line-height:1.5}
+.lwk-response[hidden]{display:none}
+.lwk-response.lwk-ok{border-color:#46b450}
+.lwk-response.lwk-err{border-color:#dc3232}
