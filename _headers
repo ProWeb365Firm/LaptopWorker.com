@@ -1,0 +1,16 @@
+# Keep Cloudflare demo/preview copies of this site out of search results.
+# These rules match only Cloudflare-owned hostnames, so the production
+# domain (laptopworker.com) is unaffected and stays indexable.
+
+# Cloudflare Pages production URL: <project>.pages.dev
+https://:project.pages.dev/*
+	X-Robots-Tag: noindex, nofollow
+
+# Cloudflare Pages preview/branch URLs: <hash-or-branch>.<project>.pages.dev
+https://:version.:project.pages.dev/*
+	X-Robots-Tag: noindex, nofollow
+
+# Cloudflare Workers URL (the current deploy workflow uses Workers static assets):
+# <worker>.<account-subdomain>.workers.dev
+https://:worker.:subdomain.workers.dev/*
+	X-Robots-Tag: noindex, nofollow
