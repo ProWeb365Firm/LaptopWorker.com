@@ -2,7 +2,7 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
 
 jobs:
@@ -10,10 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy static site to Cloudflare Workers
+
+      # Live: main -> laptopworker-com (laptopworker.com, www). Unchanged from before.
+      - name: Deploy live site (main) to Cloudflare Workers
+        if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: aeea55aed8b9995adf8f9e607543d21e
           wranglerVersion: "4.154.0"
           command: deploy --name laptopworker-com --assets . --compatibility-date 2026-10-23
+
+      # Staging: noindex, nofollow header generated at deploy time only (never committed).
+      - name: Add noindex headers for staging preview
+        if: github.ref == 'refs/heads/staging'
+        run: |
+          rm -f wrangler.jsonc wrangler.json wrangler.toml
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > _headers
+          cat _headers
+
+      # Staging: staging -> laptopworker-com-staging (workers.dev only, no routes or custom domains).
+      - name: Deploy staging preview to Cloudflare Workers
+        if: github.ref == 'refs/heads/staging'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: aeea55aed8b9995adf8f9e607543d21e
+          wranglerVersion: "4.154.0"
+          command: deploy --name laptopworker-com-staging --assets . --compatibility-date 2026-10-23
