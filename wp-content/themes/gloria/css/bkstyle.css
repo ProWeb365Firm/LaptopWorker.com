@@ -677,7 +677,7 @@ p {
     vertical-align: middle;
     text-align: left;
 }
-.header .logo h1{ 
+.header .logo h1, .header .logo > div{ 
     margin: 0;
     line-height: 1;
 }
