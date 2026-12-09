@@ -2,18 +2,39 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
+
+# One deploy at a time per branch; a newer push to the same branch replaces a queued one.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    # Only main and staging may deploy (guards against a manual run from any other branch).
+    if: github.ref_name == 'main' || github.ref_name == 'staging'
     runs-on: ubuntu-latest
+    env:
+      # main -> live Worker (laptopworker.com); staging -> separate preview Worker.
+      WORKER_NAME: ${{ github.ref_name == 'staging' && 'laptopworker-com-staging' || 'laptopworker-com' }}
     steps:
       - uses: actions/checkout@v4
+
+      # Staging only: keep the preview out of search results.
+      # Appends to the existing _headers file so the other rules are kept.
+      - name: Add noindex, nofollow header (staging only)
+        if: github.ref_name == 'staging'
+        run: |
+          touch _headers
+          if [ -s _headers ] && [ -n "$(tail -c1 _headers)" ]; then echo >> _headers; fi
+          printf '\n# Added by the deploy workflow for staging only\n/*\n  X-Robots-Tag: noindex, nofollow\n' >> _headers
+          cat _headers
+
       - name: Deploy static site to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: aeea55aed8b9995adf8f9e607543d21e
           wranglerVersion: "4.154.0"
-          command: deploy --name laptopworker-com --assets . --compatibility-date 2026-10-23
+          command: deploy --name ${{ env.WORKER_NAME }} --assets . --compatibility-date 2026-10-23
